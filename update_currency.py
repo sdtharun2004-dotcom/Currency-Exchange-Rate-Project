@@ -90,7 +90,7 @@ if csv_file.exists():
 else:
     history = new_df.copy()
 
- row["Date"],
+  row["Date"],
                 row["Base_Currency"],
                 row["Target_Currency"]
             ) in existing_keys,
@@ -98,7 +98,7 @@ else:
         )
     ]
 
- row["Date"],
+  row["Date"],
                 row["Base_Currency"],
                 row["Target_Currency"]
             ) in existing_keys,
