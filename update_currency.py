@@ -6,13 +6,13 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-# Get API key securely from GitHub
-API_KEY = os.environ["EXCHANGE_RATE_API_KEY"]
+# STEP 1: Get API key from GitHub Secrets
+API_KEY = os.environ["EXCHANGE_RATE_API_KEY"].strip()
 
 BASE = "EUR"
 CURRENCIES = ["USD", "GBP", "INR", "CAD", "AUD"]
 
-# STEP 1: Fetch latest API data
+# STEP 2: Connect to ExchangeRate-API
 url = (
     f"https://v6.exchangerate-api.com/v6/"
     f"{API_KEY}/latest/{BASE}"
@@ -24,11 +24,13 @@ response.raise_for_status()
 data = response.json()
 
 if data.get("result") != "success":
-    raise ValueError(data.get("error-type", "API failed"))
+    raise ValueError(
+        data.get("error-type", "API connection failed")
+    )
 
 print("API connected successfully!")
 
-# STEP 2: Extract and clean data
+# STEP 3: Get the API update date
 rate_date = datetime.fromtimestamp(
     data["time_last_update_unix"],
     tz=timezone.utc
@@ -38,6 +40,7 @@ collected_at = datetime.now(
     timezone.utc
 ).isoformat()
 
+# STEP 4: Collect and validate currency data
 records = []
 
 for currency in CURRENCIES:
@@ -56,66 +59,74 @@ for currency in CURRENCIES:
 
 new_df = pd.DataFrame(records)
 
-# STEP 3: Load existing historical CSV
+print("\nLatest Currency Exchange Rates:")
+print(new_df)
+
+# STEP 5: Load previous CSV data
 csv_file = Path("Currency_Exchange_History.csv")
 
 if csv_file.exists():
-    history = pd.read_csv(csv_file)
-
-    # Preserve earlier records from the same update date
-    # rather than duplicating them
-    existing_keys = set(
-        zip(
-            history["Date"],
-            history["Base_Currency"],
-            history["Target_Currency"]
-        )
-    )
-
-    new_df = new_df[
-        ~new_df.apply(
-            lambda row: (
-                row["Date"],
-                row["Base_Currency"],
-                row["Target_Currency"]
-            ) in existing_keys,
-            axis=1
-        )
-    ]
+    old_df = pd.read_csv(csv_file)
 
     history = pd.concat(
-        [history, new_df],
+        [old_df, new_df],
         ignore_index=True
     )
 else:
     history = new_df.copy()
 
-  row["Date"],
-                row["Base_Currency"],
-                row["Target_Currency"]
-            ) in existing_keys,
-            axis=1
-        )
-    ]
+# STEP 6: Clean the dataset
+history["Exchange_Rate"] = pd.to_numeric(
+    history["Exchange_Rate"],
+    errors="coerce"
+)
 
-  row["Date"],
-                row["Base_Currency"],
-                row["Target_Currency"]
-            ) in existing_keys,
-            axis=1
-        )
+history = history.dropna(
+    subset=[
+        "Date",
+        "Base_Currency",
+        "Target_Currency",
+        "Exchange_Rate"
     ]
+)
 
+history = history[
+    history["Exchange_Rate"] > 0
+]
+
+# Remove duplicate observations
+history = history.drop_duplicates(
+    subset=[
+        "Date",
+        "Base_Currency",
+        "Target_Currency"
+    ],
+    keep="last"
+)
+
+history = history.sort_values(
+    ["Date", "Target_Currency"]
+).reset_index(drop=True)
+
+# STEP 7: Create SQLite database
+conn = sqlite3.connect("Currency_Exchange.db")
+
+conn.execute("""
+CREATE TABLE IF NOT EXISTS exchange_rates (
     Date TEXT NOT NULL,
     Base_Currency TEXT NOT NULL,
     Target_Currency TEXT NOT NULL,
     Exchange_Rate REAL NOT NULL,
     Collected_At TEXT,
-    PRIMARY KEY (Date, Base_Currency, Target_Currency)
+    PRIMARY KEY (
+        Date,
+        Base_Currency,
+        Target_Currency
+    )
 )
 """)
 
-# STEP 6: Save records to SQLite
+# STEP 8: Insert or update database records
 rows = list(
     history[
         [
@@ -129,26 +140,46 @@ rows = list(
 )
 
 conn.executemany("""
-INSERT OR IGNORE INTO exchange_rates
-(Date, Base_Currency, Target_Currency,
- Exchange_Rate, Collected_At)
+INSERT OR REPLACE INTO exchange_rates (
+    Date,
+    Base_Currency,
+    Target_Currency,
+    Exchange_Rate,
+    Collected_At
+)
 VALUES (?, ?, ?, ?, ?)
 """, rows)
 
 conn.commit()
 
-# STEP 7: Verify database
+# STEP 9: Verify SQLite database
 count = conn.execute(
     "SELECT COUNT(*) FROM exchange_rates"
 ).fetchone()[0]
 
+print("\nSQLite database updated successfully!")
+print("Total database records:", count)
+
+result = pd.read_sql_query(
+    """
+    SELECT *
+    FROM exchange_rates
+    ORDER BY Date DESC, Target_Currency
+    LIMIT 10
+    """,
+    conn
+)
+
+print(result)
+
 conn.close()
 
-# Save updated CSV
+# STEP 10: Save updated CSV
 history.to_csv(csv_file, index=False)
 
-print("Data updated successfully!")
-print("API rate date:", rate_date)
-print("CSV records:", len(history))
-print("SQLite records:", count)
-print(history.tail())
+print("\nCSV updated successfully!")
+print("API update date:", rate_date)
+print("Total CSV records:", len(history))
+print("Total SQLite records:", count)
+
+print("\nCurrency Exchange Rate Pipeline Completed!")
