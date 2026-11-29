@@ -1,8 +1,9 @@
+
 name: Daily Currency Update
 
 on:
-   schedule:
-         -cron: "23 9 8* * *"
+  schedule:
+    - cron: "25 9 * * *"
 
   workflow_dispatch:
 
