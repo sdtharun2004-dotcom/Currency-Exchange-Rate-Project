@@ -43,7 +43,7 @@ for currency in CURRENCIES:
         "Exchange_Rate": rate,
         "Collected_At": collected_at
     })
-  new_df = pd.DataFrame(records)
+new_df = pd.DataFrame(records)
 
 # STEP 3: Load existing historical CSV
 
