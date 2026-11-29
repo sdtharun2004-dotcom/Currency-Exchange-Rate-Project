@@ -51,6 +51,8 @@ csv_file = Path("Currency_Exchange_History.csv")
 
 if csv_file.exists():
   history =pd.read_csv(csv_file)
+    # Preserve earlier records from the same update date
+    # rather than duplicating them
    existing_keys = set(
         zip(
             history["Date"],
