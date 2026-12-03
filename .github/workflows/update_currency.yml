@@ -38,12 +38,18 @@ jobs:
         run: python update_currency.py
 
      
+      
       - name: Save updated files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add Currency_Exchange_History.csv Currency_Exchange.db Currency_Daily_Percentage_Changes.csv
+          git add \
+            Currency_Exchange_History.csv \
+            Currency_Exchange.db \
+            Currency_Daily_Percentage_Changes.csv \
+            Currency_Moving_Averages.csv \
+            Currency_Highest_Lowest_Rates.csv
 
           if ! git diff --cached --quiet; then
             git commit -m "Daily currency rates update"
@@ -52,13 +58,3 @@ jobs:
           else
             echo "No changes to save"
           fi
-          
-
-          git add Currency_Exchange_History.csv
-          Currency_Exchange.db Currency_Daily_Percentage_Changes.csv
-          Currency_Moving_Averages.csv 
-          Currency_Highest_Lowest_Rates.csv
-
-
-
-
