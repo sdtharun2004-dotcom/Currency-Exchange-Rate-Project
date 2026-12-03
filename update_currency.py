@@ -10,7 +10,7 @@ from pathlib import Path
 API_KEY = os.environ["EXCHANGE_RATE_API_KEY"].strip()
 
 BASE = "EUR"
-CURRENCIES = ["USD", "GBP", "BAM", "CAD", "AUD"]
+CURRENCIES = ["USD", "GBP", "INR", "CAD", "AUD"]
 
 # STEP 2: Connect to ExchangeRate-API
 url = (
