@@ -197,7 +197,6 @@ print(
 )
 
 print("\n========== AUTOMATION CHECK ==========")
-a
 print("GitHub run date:",
       datetime.now(timezone.utc).date())
 
