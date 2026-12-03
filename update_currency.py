@@ -196,3 +196,29 @@ print(
     df.groupby("Target_Currency")["Date"].nunique()
 )
 
+print("\n========== AUTOMATION CHECK ==========")
+
+print("GitHub run date:",
+      datetime.now(timezone.utc).date())
+
+print("API update date:", rate_date)
+
+print("CSV file exists:", csv_file.exists())
+
+print("Historical dates available:")
+print(sorted(history["Date"].astype(str).unique()))
+
+print("\nTotal historical records:", len(history))
+
+print("\nRecords by currency:")
+print(
+    history.groupby("Target_Currency")["Date"].nunique()
+)
+
+print("\nLatest currency data:")
+print(
+    history.groupby("Target_Currency").tail(1)
+)
+
+print("======================================")
+
