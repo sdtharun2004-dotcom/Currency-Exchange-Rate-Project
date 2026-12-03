@@ -54,8 +54,10 @@ jobs:
           fi
           
 
-           git add Currency_Exchange_History.csv Currency_Exchange.db Currency_Daily_Percentage_Changes.csv Currency_Moving_Averages.csv 
-           Currency_Highest_Lowest_Rates.csv
+          git add Currency_Exchange_History.csv
+          Currency_Exchange.db Currency_Daily_Percentage_Changes.csv
+          Currency_Moving_Averages.csv 
+          Currency_Highest_Lowest_Rates.csv
 
 
 
