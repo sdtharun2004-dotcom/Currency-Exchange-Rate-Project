@@ -183,3 +183,16 @@ print("Total CSV records:", len(history))
 print("Total SQLite records:", count)
 
 print("\nCurrency Exchange Rate Pipeline Completed!")
+
+
+import pandas as pd
+
+df = pd.read_csv("Currency_Exchange_History.csv")
+
+print("Historical dates:", df["Date"].nunique())
+
+print("\nRecords by currency:")
+print(
+    df.groupby("Target_Currency")["Date"].nunique()
+)
+
