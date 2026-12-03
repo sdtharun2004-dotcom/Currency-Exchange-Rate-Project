@@ -294,12 +294,149 @@ output.to_csv(
     "Currency_Daily_Percentage_Changes.csv",
     index=False
 )
+
+print("Moving averages saved successfully!")
+
+# STEP 12: Calculate 7-Day and 30-Day Moving Averages
+
+print("\n========== MOVING AVERAGES ==========")
+
+# Copy historical exchange rate data
+moving_df = history.copy()
+
+# Convert date column to datetime
+moving_df["Date"] = pd.to_datetime(
+    moving_df["Date"],
+    errors="coerce",
+    utc=True
+)
+
+# Convert exchange rates to numbers
+moving_df["Exchange_Rate"] = pd.to_numeric(
+    moving_df["Exchange_Rate"],
+    errors="coerce"
+)
+
+# Remove invalid records
+moving_df = moving_df.dropna(
+    subset=[
+        "Date",
+        "Base_Currency",
+        "Target_Currency",
+        "Exchange_Rate"
+    ]
+)
+
+moving_df = moving_df[
+    moving_df["Exchange_Rate"] > 0
+].copy()
+
+# Remove duplicate date/currency records
+moving_df = moving_df.drop_duplicates(
+    subset=[
+        "Date",
+        "Base_Currency",
+        "Target_Currency"
+    ],
+    keep="last"
+)
+
+# Sort records
+moving_df = moving_df.sort_values(
+    ["Base_Currency", "Target_Currency", "Date"]
+)
+
+# Calculate moving averages for each currency
+results = []
+
+for (base, target), group in moving_df.groupby(
+    ["Base_Currency", "Target_Currency"]
+):
+
+    group = group.copy()
+    group = group.set_index("Date").sort_index()
+
+    # 7-day moving average
+    group["Average_7_Days"] = (
+        group["Exchange_Rate"]
+        .rolling("7D", min_periods=1)
+        .mean()
+    )
+
+    # 30-day moving average
+    group["Average_30_Days"] = (
+        group["Exchange_Rate"]
+        .rolling("30D", min_periods=1)
+        .mean()
+    )
+
+    # Count records in each period
+    group["Records_7_Days"] = (
+        group["Exchange_Rate"]
+        .rolling("7D", min_periods=1)
+        .count()
+        .astype(int)
+    )
+
+    group["Records_30_Days"] = (
+        group["Exchange_Rate"]
+        .rolling("30D", min_periods=1)
+        .count()
+        .astype(int)
+    )
+
+    results.append(group.reset_index())
+
+# Combine all currency results
+moving_averages = pd.concat(
+    results,
+    ignore_index=True
+)
+
+# Format dates
+moving_averages["Date"] = (
+    moving_averages["Date"]
+    .dt.strftime("%Y-%m-%d")
+)
+
+# Sort final data
+moving_averages = moving_averages.sort_values(
+    ["Date", "Target_Currency"]
+)
+
+# Save to CSV
 moving_averages.to_csv(
     "Currency_Moving_Averages.csv",
     index=False
 )
 
-print("Moving averages saved successfully!")
+# Display latest moving averages
+latest_averages = (
+    moving_averages.groupby(
+        ["Base_Currency", "Target_Currency"]
+    )
+    .tail(1)
+    .copy()
+)
+
+print("\nLatest Currency Moving Averages:")
+
+print(
+    latest_averages[
+        [
+            "Target_Currency",
+            "Exchange_Rate",
+            "Average_7_Days",
+            "Average_30_Days",
+            "Records_7_Days",
+            "Records_30_Days"
+        ]
+    ].round(4).to_string(index=False)
+)
+
+print("\nMoving averages saved successfully!")
+print("File: Currency_Moving_Averages.csv")
+
 
 # STEP 13: Highest and Lowest Historical Exchange Rates
 
