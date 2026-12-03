@@ -295,4 +295,119 @@ output.to_csv(
     index=False
 )
 
+# STEP 13: Highest and Lowest Historical Exchange Rates
+
+print("\n========== HIGHEST AND LOWEST RATES ==========")
+
+# Copy historical data
+extreme_df = history.copy()
+
+# Convert date and rate columns
+extreme_df["Date"] = pd.to_datetime(
+    extreme_df["Date"], errors="coerce"
+)
+
+extreme_df["Exchange_Rate"] = pd.to_numeric(
+    extreme_df["Exchange_Rate"], errors="coerce"
+)
+
+# Remove invalid data
+extreme_df = extreme_df.dropna(
+    subset=[
+        "Date",
+        "Base_Currency",
+        "Target_Currency",
+        "Exchange_Rate"
+    ]
+)
+
+extreme_df = extreme_df[
+    extreme_df["Exchange_Rate"] > 0
+].copy()
+
+# Sort by date
+extreme_df = extreme_df.sort_values("Date")
+
+# Find highest rates for each currency
+highest_idx = extreme_df.groupby(
+    ["Base_Currency", "Target_Currency"]
+)["Exchange_Rate"].idxmax()
+
+highest = extreme_df.loc[
+    highest_idx,
+    [
+        "Base_Currency",
+        "Target_Currency",
+        "Date",
+        "Exchange_Rate"
+    ]
+].rename(columns={
+    "Date": "Highest_Date",
+    "Exchange_Rate": "Highest_Rate"
+})
+
+# Find lowest rates for each currency
+lowest_idx = extreme_df.groupby(
+    ["Base_Currency", "Target_Currency"]
+)["Exchange_Rate"].idxmin()
+
+lowest = extreme_df.loc[
+    lowest_idx,
+    [
+        "Base_Currency",
+        "Target_Currency",
+        "Date",
+        "Exchange_Rate"
+    ]
+].rename(columns={
+    "Date": "Lowest_Date",
+    "Exchange_Rate": "Lowest_Rate"
+})
+
+# Combine highest and lowest results
+extreme_results = highest.merge(
+    lowest,
+    on=["Base_Currency", "Target_Currency"]
+)
+
+# Calculate the difference
+extreme_results["Rate_Difference"] = (
+    extreme_results["Highest_Rate"]
+    - extreme_results["Lowest_Rate"]
+)
+
+# Calculate percentage range relative to lowest rate
+extreme_results["Difference_Percentage"] = (
+    extreme_results["Rate_Difference"]
+    / extreme_results["Lowest_Rate"]
+) * 100
+
+# Format dates
+extreme_results["Highest_Date"] = (
+    extreme_results["Highest_Date"]
+    .dt.strftime("%Y-%m-%d")
+)
+
+extreme_results["Lowest_Date"] = (
+    extreme_results["Lowest_Date"]
+    .dt.strftime("%Y-%m-%d")
+)
+
+# Sort by currency
+extreme_results = extreme_results.sort_values(
+    "Target_Currency"
+).reset_index(drop=True)
+
+# Save results as CSV
+extreme_results.to_csv(
+    "Currency_Highest_Lowest_Rates.csv",
+    index=False
+)
+
+# Display results
+print("\nHistorical Highest and Lowest Rates:")
+print(extreme_results.round(4).to_string(index=False))
+
+print("\nFile saved: Currency_Highest_Lowest_Rates.csv")
+
 
