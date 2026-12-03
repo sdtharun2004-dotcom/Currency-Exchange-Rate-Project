@@ -197,7 +197,7 @@ print(
 )
 
 print("\n========== AUTOMATION CHECK ==========")
-
+a
 print("GitHub run date:",
       datetime.now(timezone.utc).date())
 
@@ -221,4 +221,79 @@ print(
 )
 
 print("======================================")
+history.to_csv(csv_file, index=False)
+
+# STEP 11: Calculate daily percentage changes
+
+percentage_df = history.copy()
+
+percentage_df = percentage_df.sort_values(
+    ["Base_Currency", "Target_Currency", "Date"]
+)
+
+percentage_df["Previous_Rate"] = percentage_df.groupby(
+    ["Base_Currency", "Target_Currency"]
+)["Exchange_Rate"].shift(1)
+
+percentage_df["Percentage_Change"] = (
+    (percentage_df["Exchange_Rate"]
+     - percentage_df["Previous_Rate"])
+    / percentage_df["Previous_Rate"]
+) * 100
+
+def rate_status(change):
+    if pd.isna(change):
+        return "No previous data"
+    elif change > 0:
+        return "Increased"
+    elif change < 0:
+        return "Decreased"
+    return "No change"
+
+percentage_df["Status"] = (
+    percentage_df["Percentage_Change"].apply(rate_status)
+)
+
+latest_changes = (
+    percentage_df.groupby(
+        ["Base_Currency", "Target_Currency"]
+    )
+    .tail(1)
+    .copy()
+)
+
+latest_changes["Change"] = (
+    latest_changes["Percentage_Change"]
+    .apply(
+        lambda x: "N/A" if pd.isna(x)
+        else f"{x:+.2f}%"
+    )
+)
+
+output = latest_changes[
+    [
+        "Target_Currency",
+        "Exchange_Rate",
+        "Previous_Rate",
+        "Change",
+        "Status"
+    ]
+].rename(columns={
+    "Target_Currency": "Currency",
+    "Exchange_Rate": "Current rate",
+    "Previous_Rate": "Previous rate"
+})
+
+output.to_csv(
+    "Currency_Daily_Percentage_Changes.csv",
+    index=False
+)
+
+print("\nLatest Daily Percentage Changes:")
+print(output.to_string(index=False))
+output.to_csv(
+    "Currency_Daily_Percentage_Changes.csv",
+    index=False
+)
+
 
