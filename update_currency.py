@@ -294,6 +294,12 @@ output.to_csv(
     "Currency_Daily_Percentage_Changes.csv",
     index=False
 )
+moving_averages.to_csv(
+    "Currency_Moving_Averages.csv",
+    index=False
+)
+
+print("Moving averages saved successfully!")
 
 # STEP 13: Highest and Lowest Historical Exchange Rates
 
