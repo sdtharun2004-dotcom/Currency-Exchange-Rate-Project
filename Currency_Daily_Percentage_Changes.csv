@@ -1,7 +1,7 @@
 Currency,Current rate,Previous rate,Change,Status
-AUD,1.6506,1.6439,+0.41%,Increased
+AUD,1.6501,1.6506,-0.03%,Decreased
 BAM,1.9558,,N/A,No previous data
-CAD,1.547,1.5399,+0.46%,Increased
-GBP,0.8362,0.8335,+0.32%,Increased
-INR,100.7377,100.5394,+0.20%,Increased
-USD,1.0866,1.0821,+0.42%,Increased
+CAD,1.5538,1.547,+0.44%,Increased
+GBP,0.8343,0.8362,-0.23%,Decreased
+INR,100.6389,100.7377,-0.10%,Decreased
+USD,1.0883,1.0866,+0.16%,Increased
