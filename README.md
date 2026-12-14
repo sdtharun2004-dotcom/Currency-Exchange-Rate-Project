@@ -1,162 +1,107 @@
-# Automated Currency Exchange Rate Data Acquisition and Preprocessing Using Python and SQLite
+Automated Currency Exchange Rate Data Acquisition, Preprocessing and Storage
 
-## Problem Statement
+1. Project Overview
 
-Currency exchange rates change regularly due to economic and market conditions.
+This project develops a Python-based system to retrieve currency exchange rates from an online JSON API, clean and process the collected data, and store historical exchange rates in a SQLite database.
 
-Collecting exchange rates manually can be time-consuming, and previously downloaded datasets may become outdated.
+The system uses EUR as the base currency and focuses on five target currencies: USD, GBP, INR, CAD and AUD.
 
-Another challenge is maintaining historical records without introducing duplicate or inconsistent data.
+2. Project Objectives
 
-This project addresses these issues by creating an automated system for collecting, processing and storing currency exchange rates.
+Retrieve exchange rates from ExchangeRate-API.
 
-##  Project Objectives
+Extract and preprocess JSON data using Python and Pandas.
 
-The main objectives are:
+Remove duplicates and handle missing or invalid values.
 
-1. Connect to ExchangeRate-API using a secure API key.
-2. Retrieve the latest available currency exchange rates.
-3. Convert JSON data into a Pandas DataFrame.
-4. Clean and validate exchange rate records.
-5. Store processed data in SQLite and CSV format.
-6. Verify the stored data using SQL queries.
-7. Implement unit tests and database integration testing.
-8. Visualise exchange rates using Python.
-9. Schedule daily data collection using GitHub Actions.
+Store exchange rate records in SQLite.
 
+Maintain historical currency data in CSV format.
 
-##  Data Acquisition
+Calculate daily percentage changes and moving averages.
 
-The project connects to ExchangeRate-API using Python's Requests library.
+Automate data collection using GitHub Actions.
 
-The euro (EUR) is selected as the base currency.
+Test individual functions and the integration between the user interface and the database.
 
-Five target currencies are used:
+3. Technologies Used
 
-- USD – United States Dollar
-- GBP – British Pound
-- INR – Indian Rupee
-- CAD – Canadian Dollar
-- AUD – Australian Dollar
+Technology
 
-The API returns JSON containing currency codes, exchange rates and update timestamps.
+Purpose
 
-The program extracts the required fields and creates a structured DataFrame.
+Python
 
-## Data Preprocessing
+Main programming language
 
-Data preprocessing is performed using Pandas.
+ExchangeRate-API
 
-The pipeline includes:
+Exchange rate data source
 
-- Converting exchange rate values into numerical format.
-- Checking for invalid or missing values.
-- Removing duplicate currency records.
-- Validating that exchange rates are positive.
-- Recording the API update date and collection timestamp.
+Requests
 
-Each record is identified using the date, base currency and target currency.
+Retrieve JSON data
 
-This helps prevent duplicate observations in the historical dataset.
+Pandas
 
-##  Data Visualisation
+Data preprocessing and analysis
 
-Matplotlib and Seaborn are used to visualise the collected data.
+SQLite
 
-The project includes:
+Store exchange rates
 
-- A bar chart comparing exchange rates against EUR.
-- A line chart for analysing EUR-to-USD rates over time.
-- An interactive currency converter using Python widgets.
+Matplotlib
 
-The historical line chart becomes more useful as additional daily observations are collected.
+Visualise exchange rate trends
 
-##  Testing
+ipywidgets
 
-Testing is included to verify the reliability of the pipeline.
+Interactive currency converter
 
-### Unit Testing
+Google Colab
 
-Four unit tests were developed to check:
+Development and testing
 
-1. Duplicate record removal.
-2. Missing-value handling.
-3. Inverse exchange rate calculation.
-4. Validation of invalid exchange rates.
+GitHub Actions
 
-The four unit tests passed during Google Colab testing.
+Schedule automatic data collection
 
-### Integration Testing
+4. Data Collection and Preprocessing
 
-A database integration test checks whether Python can retrieve exchange rate records stored in SQLite.
+The system requests EUR-based exchange rates from ExchangeRate-API. The JSON response is processed to extract the exchange rates for USD, GBP, INR, CAD and AUD.
 
-This test passed during the notebook demonstration.
+Data is organised into a structured table containing the date, base currency, target currency, exchange rate and collection timestamp.
 
-Further frontend-to-backend testing can be performed through the interactive currency converter.
+Missing values, duplicate records and invalid exchange rates are handled before storage.
 
-## 10. GitHub Actions Automation
+5. SQLite Database
 
-GitHub Actions is used to schedule automatic currency exchange rate updates.
+The database is named Currency_Exchange.db, and its main table is exchange_rates.
 
-The workflow file is located at:
+The table uses the combination of date, base currency and target currency as its primary key. This helps prevent duplicate exchange rate records for the same day and currency pair.
 
-`.github/workflows/update_currency.yml`
+6. Data Analysis
 
-The main Python script is:
+The project includes analysis of historical currency rates, including daily percentage changes, seven-day and thirty-day moving averages, and highest and lowest recorded rates.
 
-`update_currency.py`
+These calculations help identify changes and patterns in currency exchange rates over time.
 
-### Automation Process
+7. Automated Data Collection
 
-1. GitHub Actions starts the scheduled workflow.
-2. The Python script retrieves the API key from GitHub Secrets.
-3. The script requests the latest available EUR exchange rates.
-4. The returned JSON is converted into structured records.
-5. Records are validated and combined with previous observations.
-6. Duplicate observations are removed.
-7. The CSV and SQLite database are updated.
-8. GitHub Actions attempts to commit and push the updated files to the repository.
+GitHub Actions is configured to run the Python data collection script on a daily schedule.
 
+The workflow retrieves exchange rates, updates historical data and commits the generated files to the GitHub repository.
 
-##  Project Limitations
+8. Testing
 
-The API does not provide continuously changing exchange rates on the free plan.
+Unit tests are designed to check duplicate removal, invalid-value handling, inverse exchange rate calculation and error handling.
 
-New exchange rates depend on the provider's publication schedule.
+Integration tests are designed to check the interaction between the interface, Python conversion logic and SQLite database.
 
-The initial dataset contains a limited number of historical observations, so detailed trend analysis requires additional collection dates.
+The project also provides an interactive currency converter through ipywidgets.
 
-The automation also depends on successful GitHub Actions execution, API availability and repository write permissions.
+9. Conclusion
 
-##  Future Improvements
+This project demonstrates the use of JSON APIs, Python, data preprocessing, database management, automated workflows and software testing in a currency exchange application.
 
-Possible improvements include:
-
-- Collecting longer historical exchange rate datasets.
-- Adding more base and target currencies.
-- Creating interactive dashboards.
-- Adding comprehensive end-to-end testing.
-- Monitoring and reporting automation failures.
-- Developing more advanced exchange rate trend analysis.
-
-##  Conclusion
-
-This project demonstrates how Python can be used to build a data acquisition, preprocessing and storage pipeline.
-
-ExchangeRate-API provides currency data, Pandas processes the information, and SQLite stores the records.
-
-Unit tests and database verification help check the system's correctness.
-
-GitHub Actions provides scheduled automation, allowing the pipeline to collect new observations without manually opening Google Colab.
-
-The project provides practical experience in API integration, data preprocessing, relational databases, testing and workflow automation.
-
-## . References and Attribution
-
-- ExchangeRate-API: https://www.exchangerate-api.com/
-- Python: https://www.python.org/
-- Pandas: https://pandas.pydata.org/
-- SQLite: https://www.sqlite.org/
-- GitHub Actions: https://docs.github.com/en/actions
-- Google Colab: https://colab.research.google.com/
-
+The system provides a foundation for collecting and analysing historical exchange rates and allows users to perform currency conversions using stored data.
