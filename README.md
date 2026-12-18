@@ -26,10 +26,6 @@ Test individual functions and the integration between the user interface and the
 
 3. Technologies Used
 
-Technology
-
-Purpose
-
 Python
 
 Main programming language
