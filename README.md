@@ -101,3 +101,7 @@ The project also provides an interactive currency converter through ipywidgets.
 This project demonstrates the use of JSON APIs, Python, data preprocessing, database management, automated workflows and software testing in a currency exchange application.
 
 The system provides a foundation for collecting and analysing historical exchange rates and allows users to perform currency conversions using stored data.
+
+ai link-https://chatgpt.com/share/6b2535ac-4790-83eb-9315-495eae2f6701
+
+data source-https://www.exchangerate-api.com/
