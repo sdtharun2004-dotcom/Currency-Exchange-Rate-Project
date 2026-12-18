@@ -28,38 +28,15 @@ Test individual functions and the integration between the user interface and the
 
 Python
 
-Main programming language
-
-ExchangeRate-API
-
-Exchange rate data source
-
-Requests
-
-Retrieve JSON data
-
-Pandas
-
-Data preprocessing and analysis
-
-SQLite
-
-Store exchange rates
-
-Matplotlib
-
-Visualise exchange rate trends
-
-ipywidgets
-
-Interactive currency converter
-
-Google Colab
-
-Development and testing
-
+Technology	
+Python	Programming language
+Pandas	Data processing and cleaning
+JSON	Data source
+SQLite	Database storage
+Matplotlib	Data visualisation
+IPywidgets	Interactive currency converter
+Google Colab	Development environment
 GitHub Actions
-
 Schedule automatic data collection
 
 4. Data Collection and Preprocessing
