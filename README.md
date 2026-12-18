@@ -71,6 +71,9 @@ Integration tests are designed to check the interaction between the interface, P
 
 The project also provides an interactive currency converter through ipywidgets.
 
+Pipeline Workflow
+Data Collection → JSON Data Loading → DataFrame Conversion → Data Cleaning → Data Validation → Inverse Exchange Rate Calculation → SQLite Database Storage → Data Retrieval → Data Visualisation → Currency Conversion → Unit Testing and Error Handling.
+
 9. Conclusion
 
 This project demonstrates the use of JSON APIs, Python, data preprocessing, database management, automated workflows and software testing in a currency exchange application.
